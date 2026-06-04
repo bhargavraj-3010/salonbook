@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SalonBook — Find, Book & Groom Yourself</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --purple:#7C3AED;--purple-light:#8B5CF6;--purple-dark:#5B21B6;--purple-bg:#F5F0FF;
+  --gold:#F59E0B;--green:#10B981;--red:#EF4444;--blue:#3B82F6;
+  --gray-50:#F9FAFB;--gray-100:#F3F4F6;--gray-200:#E5E7EB;--gray-300:#D1D5DB;
+  --gray-400:#9CA3AF;--gray-500:#6B7280;--gray-600:#4B5563;--gray-700:#374151;--gray-800:#1F2937;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.05);
+  --shadow:0 4px 16px rgba(124,58,237,.12);
+  --shadow-lg:0 8px 32px rgba(124,58,237,.18);
+  --radius:16px;--radius-sm:10px;--radius-xs:8px;
+  --font-main:'Nunito',sans-serif;--font-alt:'Poppins',sans-serif;
+}
+body{font-family:var(--font-main);background:#F4F0FA;min-height:100vh;margin:0;padding:0}
+/* PHONE FRAME */
+.phone-frame{
+  width:100%;min-height:100vh;background:#fff;
+  box-shadow:0 30px 80px rgba(0,0,0,.25),0 0 0 8px #1a1a2e,inset 0 0 0 2px #2d2d4e;
+  overflow:hidden;position:relative;margin:20px auto;
+  display:flex;flex-direction:column;
+}
+.phone-notch{display:none;}
+.screen{flex:1;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.screen-content{flex:1;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth;padding-bottom:80px}
+.screen-content::-webkit-scrollbar{display:none}
+/* STATUS BAR */
+.status-bar{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 20px 6px;font-size:11px;font-weight:700;flex-shrink:0;color:#fff}
+/* BOTTOM NAV */
+.bottom-nav{
+  height:76px;background:#fff;border-top:1px solid var(--gray-200);
+  display:flex;align-items:center;justify-content:space-around;
+  padding:0 8px;padding-bottom:8px;flex-shrink:0;
+}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px;cursor:pointer;border-radius:var(--radius-xs);transition:all .2s}
+.nav-item.active .nav-icon{color:var(--purple)}
+.nav-item.active .nav-label{color:var(--purple);font-weight:800}
+.nav-icon{font-size:22px;color:var(--gray-400);transition:all .2s}
+.nav-label{font-size:10px;color:var(--gray-400);font-weight:600;font-family:var(--font-main)}
+/* HIDDEN SCREENS */
+.page{display:none;flex-direction:column;height:100%}
+.page.active{display:flex}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:13px 20px;border-radius:var(--radius-sm);font-family:var(--font-main);font-weight:700;font-size:14px;border:none;cursor:pointer;transition:all .18s;letter-spacing:.01em}
+.btn-primary{background:linear-gradient(135deg,var(--purple),var(--purple-light));color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.35)}
+.btn-primary:active{transform:scale(.97)}
+.btn-outline{background:transparent;color:var(--purple);border:2px solid var(--purple)}
+.btn-block{width:100%}
+.btn-sm{padding:8px 14px;font-size:12px}
+/* CARDS */
+.card{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.04)}
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-success{background:#DCFCE7;color:#166534}
+.badge-warning{background:#FEF9C3;color:#854D0E}
+.badge-danger{background:#FEE2E2;color:#991B1B}
+.badge-purple{background:var(--purple-bg);color:var(--purple-dark)}
+/* STAR */
+.stars{color:var(--gold);font-size:12px}
+/* HEADER */
+.page-header{
+  padding:52px 20px 16px;
+  background:linear-gradient(160deg,var(--purple-dark) 0%,var(--purple) 60%,var(--purple-light) 100%);
+  color:#fff;position:relative;overflow:hidden
+}
+.page-header::before{content:'';position:absolute;top:-30px;right:-30px;width:150px;height:150px;background:rgba(255,255,255,.07);border-radius:50%}
+.page-header::after{content:'';position:absolute;bottom:-40px;left:-20px;width:120px;height:120px;background:rgba(255,255,255,.05);border-radius:50%}
+.header-title{font-size:22px;font-weight:900;margin-bottom:2px}
+.header-sub{font-size:13px;opacity:.8;font-weight:600}
+/* SEARCH BAR */
+.search-bar{display:flex;align-items:center;gap:10px;background:#fff;border-radius:var(--radius-sm);padding:10px 14px;box-shadow:var(--shadow);border:1.5px solid transparent}
+.search-bar:focus-within{border-color:var(--purple-light)}
+.search-bar input{flex:1;border:none;outline:none;font-family:var(--font-main);font-size:13px;color:var(--gray-700)}
+.search-bar input::placeholder{color:var(--gray-400)}
+/* SECTION */
+.section{padding:16px 16px 0}
+.section-title{font-size:16px;font-weight:800;color:var(--gray-800);margin-bottom:12px}
+/* SERVICE CARDS */
+.services-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.service-card{background:#fff;border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.06);border:2px solid transparent;text-align:center}
+.service-card:active{transform:scale(.97)}
+.service-card.selected{border-color:var(--purple);background:var(--purple-bg)}
+.service-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:24px}
+.service-name{font-size:13px;font-weight:800;color:var(--gray-800)}
+.service-desc{font-size:11px;color:var(--gray-500);margin-top:2px}
+/* SALON CARD */
+.salon-card{background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07);border:1px solid rgba(0,0,0,.04);cursor:pointer;transition:all .2s}
+.salon-card:active{transform:scale(.98)}
+.salon-img{width:100%;height:130px;object-fit:cover;background:linear-gradient(135deg,#667eea,#764ba2)}
+.salon-img-placeholder{width:100%;height:130px;display:flex;align-items:center;justify-content:center;font-size:40px}
+.salon-info{padding:12px}
+.salon-name{font-size:15px;font-weight:800;color:var(--gray-800)}
+.salon-meta{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.salon-rating{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--gray-700)}
+.salon-dist{font-size:11px;color:var(--gray-500);font-weight:600}
+.salon-price{font-size:13px;font-weight:800;color:var(--purple)}
+.salon-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px}
+/* CHIP/TAG */
+.chip{display:inline-flex;align-items:center;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;background:var(--gray-100);color:var(--gray-600)}
+/* TIME SLOT */
+.time-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.time-slot{padding:10px 6px;border-radius:var(--radius-xs);text-align:center;font-size:12px;font-weight:700;border:2px solid var(--gray-200);cursor:pointer;transition:all .2s;color:var(--gray-700)}
+.time-slot.selected{background:var(--purple);color:#fff;border-color:var(--purple)}
+.time-slot.unavailable{background:var(--gray-100);color:var(--gray-400);cursor:not-allowed;border-color:var(--gray-100)}
+/* APPOINTMENT CARD */
+.appt-card{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.04);margin-bottom:12px}
+/* REVIEW */
+.review-card{background:var(--gray-50);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px}
+/* CALENDAR */
+.calendar{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day{text-align:center;padding:8px 4px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:var(--gray-600)}
+.cal-day.today{background:var(--purple);color:#fff}
+.cal-day.selected{background:var(--purple-bg);color:var(--purple);border:2px solid var(--purple)}
+.cal-day.other-month{color:var(--gray-300)}
+.cal-day.unavailable{color:var(--gray-300);cursor:not-allowed}
+/* OWNER DASHBOARD */
+.stat-card{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);text-align:center}
+.stat-value{font-size:28px;font-weight:900;color:var(--purple);font-family:var(--font-alt)}
+.stat-label{font-size:11px;color:var(--gray-500);font-weight:700;margin-top:2px}
+/* INPUT */
+.input-group{margin-bottom:14px}
+.input-group label{display:block;font-size:12px;font-weight:700;color:var(--gray-600);margin-bottom:5px}
+.input-group input,.input-group select,.input-group textarea{
+  width:100%;padding:12px 14px;border:2px solid var(--gray-200);border-radius:var(--radius-xs);
+  font-family:var(--font-main);font-size:13px;color:var(--gray-800);background:#fff;outline:none;transition:border .2s
+}
+.input-group input:focus,.input-group select:focus{border-color:var(--purple)}
+/* MODAL OVERLAY */
+.modal-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal-sheet{background:#fff;border-radius:24px 24px 0 0;padding:24px;width:100%;max-height:80%;overflow-y:auto}
+.modal-handle{width:40px;height:4px;background:var(--gray-300);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:18px;font-weight:800;color:var(--gray-800);text-align:center;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--gray-500);text-align:center;margin-bottom:20px}
+/* PROFILE AVATAR */
+.avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--purple-light));display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff;font-weight:800;margin:0 auto 12px}
+/* NOTIFICATION ITEM */
+.notif-item{display:flex;align-items:flex-start;gap:12px;padding:12px;background:#fff;border-radius:var(--radius-sm);margin-bottom:10px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.notif-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+/* ANIMATIONS */
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.animate-in{animation:fadeSlideUp .35s ease forwards}
+/* SPLASH */
+#splash{background:linear-gradient(160deg,var(--purple-dark),var(--purple),var(--purple-light));display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#fff}
+.splash-logo{width:90px;height:90px;background:rgba(255,255,255,.15);border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:44px;margin-bottom:20px;animation:pulse 2s infinite}
+.splash-name{font-size:32px;font-weight:900;letter-spacing:-.5px}
+.splash-tag{font-size:14px;opacity:.8;font-weight:600;margin-top:6px}
+.splash-loader{margin-top:40px;display:flex;gap:8px}
+.loader-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.6);animation:pulse 1s ease infinite}
+.loader-dot:nth-child(2){animation-delay:.2s}
+.loader-dot:nth-child(3){animation-delay:.4s}
+/* SCROLLABLE HORIZONTAL */
+.scroll-x{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.scroll-x::-webkit-scrollbar{display:none}
+/* DETAIL GALLERY */
+.gallery-scroll{display:flex;gap:10px;overflow-x:auto}
+.gallery-scroll::-webkit-scrollbar{display:none}
+.gallery-img{width:90px;height:70px;border-radius:10px;background:linear-gradient(135deg,#a78bfa,#7c3aed);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+/* Responsive for desktop view */
+@media(min-width:500px){
+  body{background:#1a1a2e;padding:20px}
+  .phone-frame{margin:0 auto}
+}
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <div class="phone-notch"></div>
+  <div class="screen" id="mainScreen">
+
+    <!-- ========== SPLASH ========== -->
+    <div id="splash" class="page active">
+      <div class="splash-logo">✂️</div>
+      <div class="splash-name">SalonBook</div>
+      <div class="splash-tag">Find, Book &amp; Groom Yourself</div>
+      <div class="splash-loader">
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+      </div>
+    </div>
+
+    <!-- ========== LOGIN ========== -->
+    <div id="loginPage" class="page" style="flex-direction:column;background:#fff">
+      <div style="background:linear-gradient(160deg,var(--purple-dark),var(--purple-light));padding:60px 24px 32px;color:#fff;text-align:center">
+        <div style="font-size:44px;margin-bottom:12px">✂️</div>
+        <div style="font-size:26px;font-weight:900">Welcome Back!</div>
+        <div style="font-size:13px;opacity:.8;margin-top:4px">Book your perfect salon experience</div>
+      </div>
+      <div id="loginContent" style="flex:1;overflow-y:auto;padding:24px">
+        <!-- Login / Register Toggle -->
+        <div style="display:flex;background:var(--gray-100);border-radius:var(--radius-sm);padding:4px;margin-bottom:20px">
+          <button id="loginTab" onclick="switchLoginTab('login')" class="btn" style="flex:1;background:var(--purple);color:#fff;border-radius:8px;font-size:13px;padding:10px">Login</button>
+          <button id="registerTab" onclick="switchLoginTab('register')" class="btn" style="flex:1;background:transparent;color:var(--gray-500);border-radius:8px;font-size:13px;padding:10px">Register</button>
+        </div>
+        <div id="loginForm">
+          <div class="input-group"><label>Email Address</label><input type="email" placeholder="rahul@example.com"/></div>
+          <div class="input-group"><label>Password</label><input type="password" placeholder="••••••••"/></div>
+          <div style="text-align:right;margin-bottom:16px"><span style="font-size:12px;color:var(--purple);font-weight:700;cursor:pointer">Forgot Password?</span></div>
+          <button class="btn btn-primary btn-block" onclick="goToApp('customer')" style="font-size:15px;padding:14px">Login</button>
+          <div style="text-align:center;margin:16px 0;font-size:12px;color:var(--gray-400);font-weight:600">— OR —</div>
+          <button class="btn btn-outline btn-block" onclick="goToApp('customer')" style="margin-bottom:10px"><span>🔵</span> Continue with Google</button>
+          <button class="btn btn-outline btn-block" onclick="goToApp('customer')"><span>📱</span> Continue with Phone</button>
+          <div style="margin-top:16px;padding:14px;background:var(--purple-bg);border-radius:var(--radius-sm);cursor:pointer" onclick="goToApp('owner')">
+            <div style="font-size:12px;font-weight:700;color:var(--purple);text-align:center">🏪 Login as Salon Owner</div>
+          </div>
+          <button class="btn btn-block" style="margin-top:10px;color:var(--gray-500);background:transparent;font-size:13px" onclick="goToApp('customer')">Continue as Guest</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== CUSTOMER APP ========== -->
+    <div id="customerApp" class="page">
+      <div class="status-bar" id="custStatusBar" style="background:linear-gradient(160deg,var(--purple-dark),var(--purple))">
+        <span>9:41</span><span>📶 🔋</span>
+      </div>
+      <div class="screen-content" id="custContent">
+
+        <!-- HOME PAGE -->
+        <div id="custHome" class="page active animate-in">
+          <div class="page-header" style="padding-top:8px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <div>
+                <div style="font-size:13px;opacity:.8;font-weight:600">Good Morning 👋</div>
+                <div style="font-size:20px;font-weight:900">Rahul Kumar</div>
+              </div>
+              <div style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer" onclick="showCustPage('custProfile')">👤</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;opacity:.85;margin-bottom:14px;font-weight:600">
+              <span>📍</span><span>Sector 62, Noida, UP</span>
+            </div>
+            <div class="search-bar" style="background:rgba(255,255,255,.95)">
+              <span style="font-size:16px">🔍</span>
+              <input placeholder="Search salons or services..." readonly onclick="showCustPage('custSearch')" style="cursor:pointer"/>
+            </div>
+          </div>
+
+          <div class="section" style="padding-top:18px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <div class="section-title" style="margin:0">Our Services</div>
+              <span style="font-size:12px;color:var(--purple);font-weight:700">See All</span>
+            </div>
+            <div class="services-grid">
+              <div class="service-card" onclick="selectService('Hair Cut')">
+                <div class="service-icon" style="background:#EDE9FE">✂️</div>
+                <div class="service-name">Hair Cut</div>
+                <div class="service-desc">Style &amp; Trim</div>
+              </div>
+              <div class="service-card" onclick="selectService('Facial')">
+                <div class="service-icon" style="background:#FCE7F3">✨</div>
+                <div class="service-name">Facial</div>
+                <div class="service-desc">Glow &amp; Cleanse</div>
+              </div>
+              <div class="service-card" onclick="selectService('Beard Trim')">
+                <div class="service-icon" style="background:#D1FAE5">🪒</div>
+                <div class="service-name">Beard Trim</div>
+                <div class="service-desc">Shape &amp; Define</div>
+              </div>
+              <div class="service-card" onclick="selectService('Beard Shave')">
+                <div class="service-icon" style="background:#DBEAFE">💈</div>
+                <div class="service-name">Beard Shave</div>
+                <div class="service-desc">Clean &amp; Smooth</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section" style="padding-top:18px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <div class="section-title" style="margin:0">Featured Salons</div>
+              <span style="font-size:12px;color:var(--purple);font-weight:700" onclick="selectService('Hair Cut');showCustPage('custSalons')">See All</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div class="salon-card" onclick="openSalonDetail(0)">
+                <div class="salon-img-placeholder" style="background:linear-gradient(135deg,#667eea,#764ba2)">💇</div>
+                <div class="salon-info">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                    <div class="salon-name">Style Studio</div>
+                    <div class="badge badge-success">Open</div>
+                  </div>
+                  <div class="salon-meta">
+                    <div class="salon-rating">⭐ 4.8 <span style="font-size:10px;color:var(--gray-400)">(243)</span></div>
+                    <div class="salon-dist">📍 1.2 km</div>
+                    <div class="salon-price">Hair Cut ₹250</div>
+                  </div>
+                </div>
+              </div>
+              <div class="salon-card" onclick="openSalonDetail(1)">
+                <div class="salon-img-placeholder" style="background:linear-gradient(135deg,#f093fb,#f5576c)">💈</div>
+                <div class="salon-info">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                    <div class="salon-name">Urban Groom</div>
+                    <div class="badge badge-success">Open</div>
+                  </div>
+                  <div class="salon-meta">
+                    <div class="salon-rating">⭐ 4.6 <span style="font-size:10px;color:var(--gray-400)">(178)</span></div>
+                    <div class="salon-dist">📍 2.5 km</div>
+                    <div class="salon-price">Hair Cut ₹300</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Offers Banner -->
+          <div class="section" style="padding-top:18px;padding-bottom:8px">
+            <div style="background:linear-gradient(135deg,var(--purple-dark),var(--purple-light));border-radius:var(--radius);padding:16px;color:#fff;position:relative;overflow:hidden">
+              <div style="position:absolute;top:-10px;right:-10px;width:80px;height:80px;background:rgba(255,255,255,.1);border-radius:50%"></div>
+              <div style="font-size:11px;font-weight:700;opacity:.8;margin-bottom:4px">LIMITED OFFER</div>
+              <div style="font-size:18px;font-weight:900">Get 20% OFF</div>
+              <div style="font-size:12px;opacity:.85;margin:4px 0 12px">On your first booking!</div>
+              <button class="btn btn-sm" style="background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.4)">Claim Now</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEARCH PAGE -->
+        <div id="custSearch" class="page">
+          <div style="padding:52px 16px 12px;background:linear-gradient(160deg,var(--purple-dark),var(--purple))">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+              <div style="cursor:pointer;color:#fff;font-size:20px" onclick="showCustPage('custHome')">←</div>
+              <div style="font-size:18px;font-weight:900;color:#fff">Search</div>
+            </div>
+            <div class="search-bar">
+              <span>🔍</span>
+              <input id="searchInput" placeholder="Search salons, services..." oninput="handleSearch(this.value)" autofocus/>
+            </div>
+          </div>
+          <div style="padding:14px 16px">
+            <div style="font-size:13px;font-weight:700;color:var(--gray-600);margin-bottom:10px">Popular Searches</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+              <span class="chip" onclick="setSearch('Hair Cut')" style="cursor:pointer">✂️ Hair Cut</span>
+              <span class="chip" onclick="setSearch('Facial')" style="cursor:pointer">✨ Facial</span>
+              <span class="chip" onclick="setSearch('Beard Trim')" style="cursor:pointer">🪒 Beard Trim</span>
+              <span class="chip" onclick="setSearch('Beard Shave')" style="cursor:pointer">💈 Beard Shave</span>
+              <span class="chip" onclick="setSearch('Style Studio')" style="cursor:pointer">💇 Style Studio</span>
+            </div>
+            <div id="searchResults"></div>
+          </div>
+        </div>
+
+        <!-- NEARBY SALONS PAGE -->
+        <div id="custSalons" class="page">
+          <div style="padding:52px 16px 12px;background:linear-gradient(160deg,var(--purple-dark),var(--purple))">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+              <div style="cursor:pointer;color:#fff;font-size:20px" onclick="showCustPage('custHome')">←</div>
+              <div>
+                <div style="font-size:18px;font-weight:900;color:#fff">Nearby Salons</div>
+                <div style="font-size:12px;color:rgba(255,255,255,.8)" id="selectedServiceLabel">Service: Hair Cut</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">
+              <span class="chip" style="background:rgba(255,255,255,.2);color:#fff;white-space:nowrap">📍 Within 5 km</span>
+              <span class="chip" style="background:rgba(255,255,255,.2);color:#fff;white-space:nowrap">⭐ Rating</span>
+              <span class="chip" style="background:rgba(255,255,255,.2);color:#fff;white-space:nowrap">💰 Price</span>
+            </div>
+          </div>
+          <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px" id="salonsList"></div>
+        </div>
+
+        <!-- SALON DETAIL PAGE -->
+        <div id="custSalonDetail" class="page">
+          <div style="position:relative">
+            <div id="salonBanner" style="height:200px;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;font-size:64px">💇</div>
+            <div style="position:absolute;top:52px;left:16px;width:36px;height:36px;background:rgba(0,0,0,.4);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:18px" onclick="showCustPage('custSalons')">←</div>
+            <div style="position:absolute;top:52px;right:16px;width:36px;height:36px;background:rgba(0,0,0,.4);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:18px">♡</div>
+          </div>
+          <div style="padding:16px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+              <div>
+                <div id="detailName" style="font-size:20px;font-weight:900;color:var(--gray-800)">Style Studio</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+                  <span class="stars">★★★★★</span>
+                  <span id="detailRating" style="font-size:13px;font-weight:700;color:var(--gray-700)">4.8</span>
+                  <span style="font-size:11px;color:var(--gray-400)">(243 reviews)</span>
+                </div>
+              </div>
+              <div class="badge badge-success">Open Now</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-500);margin-bottom:12px">
+              <span>📍</span><span id="detailAddr">A-12, Sector 62, Noida, UP 201301</span>
+            </div>
+            <!-- Services & Pricing -->
+            <div class="card" style="margin-bottom:12px">
+              <div style="font-size:14px;font-weight:800;color:var(--gray-800);margin-bottom:10px">Services & Pricing</div>
+              <div id="detailServices"></div>
+            </div>
+            <!-- Gallery -->
+            <div style="margin-bottom:12px">
+              <div style="font-size:14px;font-weight:800;color:var(--gray-800);margin-bottom:10px">Gallery</div>
+              <div class="gallery-scroll">
+                <div class="gallery-img" style="background:linear-gradient(135deg,#a78bfa,#7c3aed)">💇</div>
+                <div class="gallery-img" style="background:linear-gradient(135deg,#34d399,#059669)">✨</div>
+                <div class="gallery-img" style="background:linear-gradient(135deg,#60a5fa,#2563eb)">🪒</div>
+                <div class="gallery-img" style="background:linear-gradient(135deg,#f87171,#dc2626)">💈</div>
+                <div class="gallery-img" style="background:linear-gradient(135deg,#fbbf24,#d97706)">⭐</div>
+              </div>
+            </div>
+            <!-- Reviews -->
+            <div style="margin-bottom:12px">
+              <div style="font-size:14px;font-weight:800;color:var(--gray-800);margin-bottom:10px">Customer Reviews</div>
+              <div class="review-card">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+                  <div style="width:32px;height:32px;border-radius:50%;background:var(--purple-bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--purple)">RK</div>
+                  <div><div style="font-size:13px;font-weight:700">Rahul K.</div><div class="stars" style="font-size:11px">★★★★★</div></div>
+                </div>
+                <div style="font-size:12px;color:var(--gray-600)">Very professional staff. Best haircut experience I've had!</div>
+              </div>
+              <div class="review-card">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+                  <div style="width:32px;height:32px;border-radius:50%;background:#D1FAE5;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#065F46">PS</div>
+                  <div><div style="font-size:13px;font-weight:700">Priya S.</div><div class="stars" style="font-size:11px">★★★★★</div></div>
+                </div>
+                <div style="font-size:12px;color:var(--gray-600)">Loved the ambience and the facial was absolutely amazing!</div>
+              </div>
+            </div>
+            <!-- Hours -->
+            <div class="card" style="margin-bottom:16px">
+              <div style="font-size:14px;font-weight:800;color:var(--gray-800);margin-bottom:10px">Opening Hours</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px">
+                <div style="color:var(--gray-500)">Mon – Fri</div><div style="color:var(--gray-700);font-weight:700">9:00 AM – 8:00 PM</div>
+                <div style="color:var(--gray-500)">Saturday</div><div style="color:var(--gray-700);font-weight:700">8:00 AM – 9:00 PM</div>
+                <div style="color:var(--gray-500)">Sunday</div><div style="color:var(--gray-700);font-weight:700">10:00 AM – 6:00 PM</div>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" style="font-size:15px;padding:15px" onclick="showBookingPage()">📅 Book Appointment</button>
+          </div>
+        </div>
+
+        <!-- BOOKING PAGE -->
+        <div id="custBooking" class="page">
+          <div style="padding:52px 16px 16px;background:linear-gradient(160deg,var(--purple-dark),var(--purple))">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <div style="cursor:pointer;color:#fff;font-size:20px" onclick="showCustPage('custSalonDetail')">←</div>
+              <div style="font-size:18px;font-weight:900;color:#fff">Book Appointment</div>
+            </div>
+          </div>
+          <div style="padding:16px">
+            <!-- Selected Info -->
+            <div class="card" style="margin-bottom:14px;border-left:4px solid var(--purple)">
+              <div style="font-size:12px;color:var(--gray-500);margin-bottom:2px">Booking at</div>
+              <div style="font-size:15px;font-weight:800;color:var(--gray-800)" id="bookingSalon">Style Studio</div>
+              <div style="font-size:12px;color:var(--purple);font-weight:700;margin-top:2px" id="bookingService">✂️ Hair Cut • ₹250</div>
+            </div>
+            <!-- Calendar -->
+            <div style="font-size:14px;font-weight:800;color:var(--gray-800);margin-bottom:10px">Select Date</div>
+            <div class="calendar" style="margin-bottom:14px">
+              <div class="cal-header">
+                <div style="font-size:14px;font-weight:800;color:var(--gray-700)">June 2026</div>
+                <div style="display:flex;gap:8px">
+                  <span style="cursor:pointer;color:var(--purple)">‹</span>
+                  <span style="cursor:pointer;color:var(--purple)">›</span>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:8px">
+                <div style="text-align:center;font-size:10px;font-weight:800;color:var(--gray-400);padding:4px">Su</div>
+                <div style="text-align:center;font-size:10px;font-weight:800;color:var(--gray-400);padding:4px">Mo</div>
+                <div style="text-align:center;font-size:10px;font-weight:800;color:var(--gray-400);padding:4px">Tu</div>
+                <div style="text-align:center;font-size:10px;font-weight:800;color:var(--gray-400);padding:4px">We</div>
+                <div style="text-align:center;font-size:10px;font-weight:800;color:var(--gray-400);padding:4px">Th</div>
+                <div style="text-align:center;font-size:10px;font-weight:800;color:var(--gray-400);padding:4px">Fr</div>
+                <div style="text-align:center;font-size:10px;font-weight:800;color:var(--gray-400);padding:4px">Sa</div>
+              </div>
+              <div class="cal-days" id="calDays"></div>
+            </div>
+            <!-- Time Slots -->
+            <div style="font-size:14px;font-weight:800;color:var(--gray-800);margin-bottom:10px">Select Time Slot</div>
+            <div class="time-slots" id="timeSlots">
+              <div class="time-slot unavailable">9:00 AM</div>
+              <div class="time-slot" onclick="selectTime(this,'10:00 AM')">10:00 AM</div>
+              <div class="time-slot" onclick="selectTime(this,'11:00 AM')">11:00 AM</div>
+              <div class="time-slot unavailable">12:00 PM</div>
+              <div class="time-slot" onclick="selectTime(this,'2:00 PM')">2:00 PM</div>
+              <div class="time-slot" onclick="selectTime(this,'3:00 PM')">3:00 PM</div>
+              <div class="time-slot" onclick="selectTime(this,'4:00 PM')">4:00 PM</div>
+              <div class="time-slot unavailable">5:00 PM</div>
+              <div class="time-slot" onclick="selectTime(this,'6:00 PM')">6:00 PM</div>
+            </div>
+            <!-- Notes -->
+            <div class="input-group" style="margin-top:14px">
+              <label>Special Instructions (Optional)</label>
+              <textarea placeholder="Any special requests..." style="height:70px;resize:none;width:100%;padding:12px 14px;border:2px solid var(--gray-200);border-radius:var(--radius-xs);font-family:var(--font-main);font-size:13px;outline:none"></textarea>
+            </div>
+            <!-- Price Summary -->
+            <div class="card" style="margin-bottom:16px">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+                <span style="color:var(--gray-500)">Service Charge</span><span style="font-weight:700" id="summaryPrice">₹250</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+                <span style="color:var(--gray-500)">Discount</span><span style="font-weight:700;color:var(--green)">-₹50</span>
+              </div>
+              <div style="border-top:1px dashed var(--gray-200);padding-top:8px;display:flex;justify-content:space-between;font-size:15px;font-weight:800">
+                <span>Total</span><span style="color:var(--purple)" id="summaryTotal">₹200</span>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" style="font-size:15px;padding:15px" onclick="confirmBooking()">✅ Confirm Booking</button>
+          </div>
+        </div>
+
+        <!-- APPOINTMENTS PAGE -->
+        <div id="custAppointments" class="page">
+          <div class="page-header" style="padding-top:8px">
+            <div class="header-title">My Appointments</div>
+            <div class="header-sub">Track all your bookings here</div>
+          </div>
+          <div style="padding:14px 16px">
+            <div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto">
+              <span class="chip" style="background:var(--purple);color:#fff;cursor:pointer">All</span>
+              <span class="chip" style="cursor:pointer">Pending</span>
+              <span class="chip" style="cursor:pointer">Confirmed</span>
+              <span class="chip" style="cursor:pointer">Completed</span>
+            </div>
+            <div id="apptList"></div>
+          </div>
+        </div>
+
+        <!-- NOTIFICATIONS PAGE -->
+        <div id="custNotifications" class="page">
+          <div class="page-header" style="padding-top:8px">
+            <div class="header-title">Notifications</div>
+            <div class="header-sub">Stay updated on your bookings</div>
+          </div>
+          <div style="padding:14px 16px">
+            <div class="notif-item"><div class="notif-dot" style="background:#D1FAE5">✅</div><div><div style="font-size:13px;font-weight:700">Appointment Confirmed!</div><div style="font-size:11px;color:var(--gray-500)">Style Studio confirmed your Hair Cut for Jun 12, 11:00 AM</div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">2 mins ago</div></div></div>
+            <div class="notif-item"><div class="notif-dot" style="background:#FEF9C3">🔔</div><div><div style="font-size:13px;font-weight:700">Appointment Reminder</div><div style="font-size:11px;color:var(--gray-500)">Your appointment at Urban Groom is tomorrow at 3:00 PM</div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">1 hour ago</div></div></div>
+            <div class="notif-item"><div class="notif-dot" style="background:#FEE2E2">❌</div><div><div style="font-size:13px;font-weight:700">Booking Rejected</div><div style="font-size:11px;color:var(--gray-500)">Elite Salon rejected your Facial appointment. Reason: No Availability</div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">Yesterday</div></div></div>
+            <div class="notif-item"><div class="notif-dot" style="background:#DBEAFE">📅</div><div><div style="font-size:13px;font-weight:700">Rescheduled!</div><div style="font-size:11px;color:var(--gray-500)">Urban Groom rescheduled to Jun 15, 2:00 PM</div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">2 days ago</div></div></div>
+            <div class="notif-item"><div class="notif-dot" style="background:#EDE9FE">🎁</div><div><div style="font-size:13px;font-weight:700">Special Offer!</div><div style="font-size:11px;color:var(--gray-500)">Get 20% off on your next Facial booking. Use: GLOW20</div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">3 days ago</div></div></div>
+          </div>
+        </div>
+
+        <!-- PROFILE PAGE -->
+        <div id="custProfile" class="page">
+          <div class="page-header" style="padding-top:8px;text-align:center">
+            <div class="avatar">RK</div>
+            <div class="header-title">Rahul Kumar</div>
+            <div style="font-size:12px;opacity:.8">rahul.kumar@gmail.com</div>
+            <div style="font-size:12px;opacity:.8;margin-top:2px">+91 98765 43210</div>
+          </div>
+          <div style="padding:14px 16px">
+            <div class="card" style="margin-bottom:12px">
+              <div style="display:flex;justify-content:space-around;text-align:center">
+                <div><div style="font-size:20px;font-weight:900;color:var(--purple)">12</div><div style="font-size:11px;color:var(--gray-500)">Total Bookings</div></div>
+                <div style="width:1px;background:var(--gray-200)"></div>
+                <div><div style="font-size:20px;font-weight:900;color:var(--green)">9</div><div style="font-size:11px;color:var(--gray-500)">Completed</div></div>
+                <div style="width:1px;background:var(--gray-200)"></div>
+                <div><div style="font-size:20px;font-weight:900;color:var(--gold)">4.7</div><div style="font-size:11px;color:var(--gray-500)">Avg Rating</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div onclick="showCustPage('custAppointments')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray-100)">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font-size:18px">📅</span><span style="font-size:14px;font-weight:700;color:var(--gray-700)">Booking History</span></div>
+                <span style="color:var(--gray-400)">›</span>
+              </div>
+              <div style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray-100)">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font-size:18px">✏️</span><span style="font-size:14px;font-weight:700;color:var(--gray-700)">Edit Profile</span></div>
+                <span style="color:var(--gray-400)">›</span>
+              </div>
+              <div style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray-100)">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font-size:18px">❤️</span><span style="font-size:14px;font-weight:700;color:var(--gray-700)">Favourite Salons</span></div>
+                <span style="color:var(--gray-400)">›</span>
+              </div>
+              <div style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray-100)">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font-size:18px">⚙️</span><span style="font-size:14px;font-weight:700;color:var(--gray-700)">Settings</span></div>
+                <span style="color:var(--gray-400)">›</span>
+              </div>
+              <div onclick="goBack()" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 0">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font-size:18px">🚪</span><span style="font-size:14px;font-weight:700;color:var(--red)">Logout</span></div>
+                <span style="color:var(--gray-400)">›</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end custContent -->
+
+      <!-- BOTTOM NAV - CUSTOMER -->
+      <div class="bottom-nav" id="custNav">
+        <div class="nav-item active" onclick="showCustPage('custHome');setActiveNav(this)">
+          <div class="nav-icon">🏠</div><div class="nav-label">Home</div>
+        </div>
+        <div class="nav-item" onclick="showCustPage('custSearch');setActiveNav(this)">
+          <div class="nav-icon">🔍</div><div class="nav-label">Search</div>
+        </div>
+        <div class="nav-item" onclick="showCustPage('custAppointments');setActiveNav(this)">
+          <div class="nav-icon">📅</div><div class="nav-label">Bookings</div>
+        </div>
+        <div class="nav-item" onclick="showCustPage('custNotifications');setActiveNav(this)">
+          <div class="nav-icon">🔔</div><div class="nav-label">Alerts</div>
+        </div>
+        <div class="nav-item" onclick="showCustPage('custProfile');setActiveNav(this)">
+          <div class="nav-icon">👤</div><div class="nav-label">Profile</div>
+        </div>
+      </div>
+    </div><!-- end customerApp -->
+
+    <!-- ========== OWNER APP ========== -->
+    <div id="ownerApp" class="page">
+      <div class="status-bar" id="ownerStatusBar" style="background:linear-gradient(160deg,#1e1b4b,#4c1d95)">
+        <span>9:41</span><span>📶 🔋</span>
+      </div>
+      <div class="screen-content" id="ownerContent">
+
+        <!-- OWNER DASHBOARD -->
+        <div id="ownerDashboard" class="page active animate-in">
+          <div class="page-header" style="padding-top:8px;background:linear-gradient(160deg,#1e1b4b,#4c1d95,#7c3aed)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <div>
+                <div style="font-size:13px;opacity:.8;font-weight:600">Welcome Back 🏪</div>
+                <div style="font-size:20px;font-weight:900">Style Studio</div>
+              </div>
+              <div style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer">⚙️</div>
+            </div>
+            <div style="font-size:12px;opacity:.8;margin-bottom:4px">📅 Today: Sunday, 1 June 2026</div>
+          </div>
+          <div style="padding:14px 16px">
+            <div style="font-size:14px;font-weight:800;color:var(--gray-700);margin-bottom:10px">Today's Overview</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+              <div class="stat-card"><div class="stat-value" style="color:var(--purple)">24</div><div class="stat-label">Total Bookings</div></div>
+              <div class="stat-card"><div class="stat-value" style="color:var(--green)">18</div><div class="stat-label">Confirmed</div></div>
+              <div class="stat-card"><div class="stat-value" style="color:var(--gold)">4</div><div class="stat-label">Pending</div></div>
+              <div class="stat-card"><div class="stat-value" style="color:var(--blue)">₹6.2K</div><div class="stat-label">Today's Revenue</div></div>
+            </div>
+            <!-- Quick Actions -->
+            <div style="font-size:14px;font-weight:800;color:var(--gray-700);margin-bottom:10px">Quick Actions</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+              <div class="card" style="text-align:center;cursor:pointer" onclick="showOwnerPage('ownerRequests')"><div style="font-size:28px;margin-bottom:6px">📋</div><div style="font-size:12px;font-weight:700;color:var(--gray-600)">Booking Requests</div><div class="badge badge-warning" style="margin-top:4px">4 Pending</div></div>
+              <div class="card" style="text-align:center;cursor:pointer" onclick="showOwnerPage('ownerManage')"><div style="font-size:28px;margin-bottom:6px">💼</div><div style="font-size:12px;font-weight:700;color:var(--gray-600)">Manage Salon</div></div>
+            </div>
+            <!-- Recent Bookings -->
+            <div style="font-size:14px;font-weight:800;color:var(--gray-700);margin-bottom:10px">Recent Bookings</div>
+            <div id="ownerRecentList"></div>
+          </div>
+        </div>
+
+        <!-- BOOKING REQUESTS PAGE -->
+        <div id="ownerRequests" class="page">
+          <div class="page-header" style="padding-top:8px;background:linear-gradient(160deg,#1e1b4b,#4c1d95)">
+            <div class="header-title">Booking Requests</div>
+            <div class="header-sub">Review and manage appointments</div>
+          </div>
+          <div style="padding:14px 16px">
+            <div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto">
+              <span class="chip" style="background:var(--purple);color:#fff">All (24)</span>
+              <span class="chip">Pending (4)</span>
+              <span class="chip">Confirmed (18)</span>
+              <span class="chip">Rejected (2)</span>
+            </div>
+            <div id="ownerRequestsList"></div>
+          </div>
+        </div>
+
+        <!-- MANAGE SALON PAGE -->
+        <div id="ownerManage" class="page">
+          <div class="page-header" style="padding-top:8px;background:linear-gradient(160deg,#1e1b4b,#4c1d95)">
+            <div class="header-title">Manage Salon</div>
+            <div class="header-sub">Update services and settings</div>
+          </div>
+          <div style="padding:14px 16px">
+            <!-- Services Management -->
+            <div style="font-size:14px;font-weight:800;color:var(--gray-700);margin-bottom:10px">Services & Pricing</div>
+            <div class="card" style="margin-bottom:14px">
+              <div id="manageServicesList"></div>
+              <button class="btn btn-outline btn-block btn-sm" style="margin-top:10px" onclick="showAddServiceModal()">+ Add Service</button>
+            </div>
+            <!-- Timings -->
+            <div style="font-size:14px;font-weight:800;color:var(--gray-700);margin-bottom:10px">Business Hours</div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="input-group" style="margin-bottom:8px"><label>Opening Time</label><input type="time" value="09:00"/></div>
+              <div class="input-group" style="margin-bottom:8px"><label>Closing Time</label><input type="time" value="20:00"/></div>
+              <button class="btn btn-primary btn-sm btn-block">Save Hours</button>
+            </div>
+            <!-- Salon Details -->
+            <div style="font-size:14px;font-weight:800;color:var(--gray-700);margin-bottom:10px">Salon Info</div>
+            <div class="card">
+              <div class="input-group"><label>Salon Name</label><input type="text" value="Style Studio"/></div>
+              <div class="input-group"><label>Phone Number</label><input type="tel" value="+91 98765 43210"/></div>
+              <div class="input-group" style="margin-bottom:0"><label>Address</label><input type="text" value="A-12, Sector 62, Noida"/></div>
+              <button class="btn btn-primary btn-sm btn-block" style="margin-top:12px">Update Info</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- OWNER NOTIFICATIONS -->
+        <div id="ownerNotifications" class="page">
+          <div class="page-header" style="padding-top:8px;background:linear-gradient(160deg,#1e1b4b,#4c1d95)">
+            <div class="header-title">Notifications</div>
+            <div class="header-sub">Booking alerts and updates</div>
+          </div>
+          <div style="padding:14px 16px">
+            <div class="notif-item"><div class="notif-dot" style="background:#D1FAE5">📅</div><div><div style="font-size:13px;font-weight:700">New Booking Request</div><div style="font-size:11px;color:var(--gray-500)">Rahul Kumar booked Hair Cut for Jun 12, 11:00 AM</div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">5 mins ago</div></div></div>
+            <div class="notif-item"><div class="notif-dot" style="background:#DBEAFE">💰</div><div><div style="font-size:13px;font-weight:700">Payment Received</div><div style="font-size:11px;color:var(--gray-500)">₹250 received for appointment #1024</div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">1 hour ago</div></div></div>
+            <div class="notif-item"><div class="notif-dot" style="background:#FEE2E2">❌</div><div><div style="font-size:13px;font-weight:700">Booking Cancelled</div><div style="font-size:11px;color:var(--gray-500)">Priya Singh cancelled Facial appointment #1021</div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">3 hours ago</div></div></div>
+            <div class="notif-item"><div class="notif-dot" style="background:#EDE9FE">⭐</div><div><div style="font-size:13px;font-weight:700">New Review</div><div style="font-size:11px;color:var(--gray-500)">Amit Verma gave you 5 stars! "Excellent service!"</div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">Yesterday</div></div></div>
+          </div>
+        </div>
+
+        <!-- OWNER PROFILE -->
+        <div id="ownerProfile" class="page">
+          <div class="page-header" style="padding-top:8px;background:linear-gradient(160deg,#1e1b4b,#4c1d95);text-align:center">
+            <div class="avatar" style="background:linear-gradient(135deg,#4c1d95,#7c3aed)">SS</div>
+            <div class="header-title">Style Studio</div>
+            <div style="font-size:12px;opacity:.8">stylestudionomda@gmail.com</div>
+            <div style="font-size:12px;opacity:.8;margin-top:2px">⭐ 4.8 • A-12, Sector 62, Noida</div>
+          </div>
+          <div style="padding:14px 16px">
+            <div class="card" style="margin-bottom:12px">
+              <div style="display:flex;justify-content:space-around;text-align:center">
+                <div><div style="font-size:20px;font-weight:900;color:var(--purple)">487</div><div style="font-size:11px;color:var(--gray-500)">Total Served</div></div>
+                <div style="width:1px;background:var(--gray-200)"></div>
+                <div><div style="font-size:20px;font-weight:900;color:var(--green)">₹1.2L</div><div style="font-size:11px;color:var(--gray-500)">Revenue</div></div>
+                <div style="width:1px;background:var(--gray-200)"></div>
+                <div><div style="font-size:20px;font-weight:900;color:var(--gold)">4.8</div><div style="font-size:11px;color:var(--gray-500)">Rating</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div onclick="showOwnerPage('ownerManage')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray-100)">
+                <div style="display:flex;align-items:center;gap:10px"><span>🏪</span><span style="font-size:14px;font-weight:700;color:var(--gray-700)">Salon Settings</span></div>
+                <span style="color:var(--gray-400)">›</span>
+              </div>
+              <div style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray-100)">
+                <div style="display:flex;align-items:center;gap:10px"><span>💳</span><span style="font-size:14px;font-weight:700;color:var(--gray-700)">Payments & Earnings</span></div>
+                <span style="color:var(--gray-400)">›</span>
+              </div>
+              <div style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray-100)">
+                <div style="display:flex;align-items:center;gap:10px"><span>📸</span><span style="font-size:14px;font-weight:700;color:var(--gray-700)">Manage Gallery</span></div>
+                <span style="color:var(--gray-400)">›</span>
+              </div>
+              <div onclick="goBack()" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 0">
+                <div style="display:flex;align-items:center;gap:10px"><span>🚪</span><span style="font-size:14px;font-weight:700;color:var(--red)">Logout</span></div>
+                <span style="color:var(--gray-400)">›</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end ownerContent -->
+
+      <!-- BOTTOM NAV - OWNER -->
+      <div class="bottom-nav" id="ownerNav">
+        <div class="nav-item active" onclick="showOwnerPage('ownerDashboard');setActiveOwnerNav(this)">
+          <div class="nav-icon">📊</div><div class="nav-label">Dashboard</div>
+        </div>
+        <div class="nav-item" onclick="showOwnerPage('ownerRequests');setActiveOwnerNav(this)">
+          <div class="nav-icon">📋</div><div class="nav-label">Requests</div>
+        </div>
+        <div class="nav-item" onclick="showOwnerPage('ownerManage');setActiveOwnerNav(this)">
+          <div class="nav-icon">🏪</div><div class="nav-label">Manage</div>
+        </div>
+        <div class="nav-item" onclick="showOwnerPage('ownerNotifications');setActiveOwnerNav(this)">
+          <div class="nav-icon">🔔</div><div class="nav-label">Alerts</div>
+        </div>
+        <div class="nav-item" onclick="showOwnerPage('ownerProfile');setActiveOwnerNav(this)">
+          <div class="nav-icon">👤</div><div class="nav-label">Profile</div>
+        </div>
+      </div>
+    </div><!-- end ownerApp -->
+
+    <!-- ========== MODALS ========== -->
+    <!-- Booking Confirmed Modal -->
+    <div id="bookingConfirmModal" style="display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:300;align-items:center;justify-content:center">
+      <div style="background:#fff;border-radius:24px;padding:28px;margin:0 20px;text-align:center;animation:fadeSlideUp .3s ease">
+        <div style="font-size:56px;margin-bottom:12px">🎉</div>
+        <div style="font-size:20px;font-weight:900;color:var(--gray-800);margin-bottom:6px">Booking Requested!</div>
+        <div style="font-size:13px;color:var(--gray-500);margin-bottom:20px">Your appointment request has been sent to the salon. You'll be notified once confirmed.</div>
+        <div class="card" style="margin-bottom:20px;text-align:left">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--gray-500)">Salon</span><span style="font-weight:700" id="confirmSalon">Style Studio</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--gray-500)">Service</span><span style="font-weight:700" id="confirmService">Hair Cut</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--gray-500)">Date</span><span style="font-weight:700" id="confirmDate">Jun 12, 2026</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--gray-500)">Time</span><span style="font-weight:700" id="confirmTime">11:00 AM</span></div>
+        </div>
+        <button class="btn btn-primary btn-block" style="margin-bottom:10px" onclick="closeBookingModal();showCustPage('custAppointments')">View Appointment</button>
+        <button class="btn btn-block" style="color:var(--gray-500);font-size:14px" onclick="closeBookingModal()">Close</button>
+      </div>
+    </div>
+
+    <!-- Accept/Reject Modal -->
+    <div id="ownerActionModal" style="display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:300;align-items:flex-end">
+      <div style="background:#fff;border-radius:24px 24px 0 0;padding:24px;width:100%;animation:fadeSlideUp .3s ease">
+        <div class="modal-handle"></div>
+        <div id="ownerModalContent"></div>
+      </div>
+    </div>
+
+  </div><!-- end screen -->
+</div><!-- end phone-frame -->
+
+<script>
+// ==================== DATA ====================
+const salons = [
+  {id:0,name:'Style Studio',emoji:'💇',bg:'linear-gradient(135deg,#667eea,#764ba2)',rating:4.8,reviews:243,dist:1.2,addr:'A-12, Sector 62, Noida, UP 201301',phone:'+91 98765 43210',open:true,
+   services:[{name:'Hair Cut',price:250},{name:'Beard Trim',price:150},{name:'Beard Shave',price:120},{name:'Facial',price:600}]},
+  {id:1,name:'Urban Groom',emoji:'💈',bg:'linear-gradient(135deg,#f093fb,#f5576c)',rating:4.6,reviews:178,dist:2.5,addr:'B-34, Sector 18, Noida, UP 201301',phone:'+91 87654 32109',open:true,
+   services:[{name:'Hair Cut',price:300},{name:'Beard Trim',price:180},{name:'Facial',price:700}]},
+  {id:2,name:'Elite Salon',emoji:'✂️',bg:'linear-gradient(135deg,#4facfe,#00f2fe)',rating:4.9,reviews:312,dist:3.1,addr:'C-7, Greater Noida West, UP',phone:'+91 76543 21098',open:false,
+   services:[{name:'Hair Cut',price:350},{name:'Beard Shave',price:150},{name:'Beard Trim',price:200},{name:'Facial',price:800}]},
+  {id:3,name:'The Barber Shop',emoji:'🪒',bg:'linear-gradient(135deg,#43e97b,#38f9d7)',rating:4.5,reviews:95,dist:4.0,addr:'D-15, Sector 50, Noida, UP',phone:'+91 65432 10987',open:true,
+   services:[{name:'Hair Cut',price:200},{name:'Beard Trim',price:120},{name:'Beard Shave',price:100}]},
+];
+
+const appointments = [
+  {id:1,salon:'Style Studio',service:'Hair Cut',price:'₹250',date:'Jun 12, 2026',time:'11:00 AM',status:'pending'},
+  {id:2,salon:'Urban Groom',service:'Beard Trim',price:'₹180',date:'Jun 15, 2026',time:'3:00 PM',status:'confirmed'},
+  {id:3,salon:'Elite Salon',service:'Facial',price:'₹800',date:'Jun 8, 2026',time:'2:00 PM',status:'rejected'},
+  {id:4,salon:'Style Studio',service:'Beard Shave',price:'₹120',date:'May 28, 2026',time:'10:00 AM',status:'completed'},
+];
+
+const ownerRequests = [
+  {id:1,customer:'Rahul Kumar',initials:'RK',service:'Hair Cut',price:'₹250',date:'Jun 12',time:'11:00 AM',status:'pending'},
+  {id:2,customer:'Priya Singh',initials:'PS',service:'Facial',price:'₹600',date:'Jun 12',time:'1:00 PM',status:'pending'},
+  {id:3,customer:'Amit Verma',initials:'AV',service:'Beard Trim',price:'₹150',date:'Jun 12',time:'3:00 PM',status:'confirmed'},
+  {id:4,customer:'Sunita Rao',initials:'SR',service:'Beard Shave',price:'₹120',date:'Jun 13',time:'10:00 AM',status:'pending'},
+  {id:5,customer:'Vikram Shah',initials:'VS',service:'Hair Cut',price:'₹250',date:'Jun 13',time:'12:00 PM',status:'confirmed'},
+  {id:6,customer:'Meena Joshi',initials:'MJ',service:'Facial',price:'₹600',date:'Jun 13',time:'2:00 PM',status:'rejected'},
+];
+
+const ownerServices = [
+  {name:'Hair Cut',price:250,icon:'✂️'},
+  {name:'Facial',price:600,icon:'✨'},
+  {name:'Beard Trim',price:150,icon:'🪒'},
+  {name:'Beard Shave',price:120,icon:'💈'},
+];
+
+// ==================== STATE ====================
+let currentUser = null; // 'customer' | 'owner'
+let selectedService = 'Hair Cut';
+let selectedSalonIdx = 0;
+let selectedDate = 'Jun 12, 2026';
+let selectedTime = '11:00 AM';
+let currentCustPage = 'custHome';
+let currentOwnerPage = 'ownerDashboard';
+
+// ==================== INIT ====================
+window.onload = function(){
+  setTimeout(()=>{ showPage('loginPage'); }, 2800);
+  buildCalendar();
+  buildApptList();
+  buildSalonsList();
+  buildOwnerRequests();
+  buildOwnerRecentList();
+  buildManageServices();
+};
+
+// ==================== NAVIGATION ====================
+function showPage(id){
+  document.querySelectorAll('#mainScreen > .page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goToApp(type){
+  currentUser = type;
+  if(type==='customer'){
+    showPage('customerApp');
+    showCustPage('custHome');
+    document.getElementById('custStatusBar').style.background='linear-gradient(160deg,var(--purple-dark),var(--purple))';
+  } else {
+    showPage('ownerApp');
+    showOwnerPage('ownerDashboard');
+  }
+}
+
+function goBack(){ showPage('loginPage'); }
+
+function showCustPage(id){
+  currentCustPage = id;
+  document.querySelectorAll('#custContent > .page').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el){ el.classList.add('active'); el.classList.add('animate-in'); setTimeout(()=>el.classList.remove('animate-in'),400); }
+  // Scroll to top
+  document.getElementById('custContent').scrollTop = 0;
+}
+
+function showOwnerPage(id){
+  currentOwnerPage = id;
+  document.querySelectorAll('#ownerContent > .page').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el){ el.classList.add('active'); el.classList.add('animate-in'); setTimeout(()=>el.classList.remove('animate-in'),400); }
+  document.getElementById('ownerContent').scrollTop = 0;
+}
+
+function setActiveNav(el){
+  document.querySelectorAll('#custNav .nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setActiveOwnerNav(el){
+  document.querySelectorAll('#ownerNav .nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ==================== SERVICES ====================
+function selectService(svc){
+  selectedService = svc;
+  document.getElementById('selectedServiceLabel').textContent = 'Service: ' + svc;
+  buildSalonsList(svc);
+  showCustPage('custSalons');
+}
+
+// ==================== SALONS ====================
+function buildSalonsList(svc){
+  svc = svc || selectedService;
+  const list = document.getElementById('salonsList');
+  list.innerHTML = salons.map((s,i)=>{
+    const svcs = s.services.filter(sv=>sv.name===svc);
+    const price = svcs.length ? svcs[0].price : s.services[0].price;
+    return `<div class="salon-card" onclick="openSalonDetail(${i})">
+      <div class="salon-img-placeholder" style="background:${s.bg}">${s.emoji}</div>
+      <div class="salon-info">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="salon-name">${s.name}</div>
+          <div class="badge ${s.open?'badge-success':'badge-danger'}">${s.open?'Open':'Closed'}</div>
+        </div>
+        <div class="salon-meta">
+          <div class="salon-rating">⭐ ${s.rating} <span style="font-size:10px;color:var(--gray-400)">(${s.reviews})</span></div>
+          <div class="salon-dist">📍 ${s.dist} km</div>
+          <div class="salon-price">${svc} ₹${price}</div>
+        </div>
+      </div>
+      <div class="salon-actions">
+        <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();openSalonDetail(${i})">View Details</button>
+        <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openSalonDetail(${i});setTimeout(()=>showBookingPage(),100)">Book Now</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openSalonDetail(idx){
+  selectedSalonIdx = idx;
+  const s = salons[idx];
+  document.getElementById('detailName').textContent = s.name;
+  document.getElementById('detailRating').textContent = s.rating;
+  document.getElementById('detailAddr').textContent = s.addr;
+  document.getElementById('salonBanner').style.background = s.bg;
+  document.getElementById('salonBanner').textContent = s.emoji;
+  // Services
+  const svcHTML = s.services.map(sv=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray-100)">
+      <div><div style="font-size:13px;font-weight:700;color:var(--gray-800)">${sv.name}</div><div style="font-size:11px;color:var(--gray-400)">~30 mins</div></div>
+      <div style="font-size:14px;font-weight:800;color:var(--purple)">₹${sv.price}</div>
+    </div>`).join('');
+  document.getElementById('detailServices').innerHTML = svcHTML;
+  showCustPage('custSalonDetail');
+}
+
+// ==================== BOOKING ====================
+function showBookingPage(){
+  const s = salons[selectedSalonIdx];
+  const svcObj = s.services.find(sv=>sv.name===selectedService)||s.services[0];
+  document.getElementById('bookingSalon').textContent = s.name;
+  document.getElementById('bookingService').textContent = (selectedService==='Hair Cut'?'✂️':selectedService==='Facial'?'✨':selectedService==='Beard Trim'?'🪒':'💈') + ' ' + svcObj.name + ' • ₹' + svcObj.price;
+  document.getElementById('summaryPrice').textContent = '₹' + svcObj.price;
+  document.getElementById('summaryTotal').textContent = '₹' + (svcObj.price - 50);
+  showCustPage('custBooking');
+}
+
+function buildCalendar(){
+  const container = document.getElementById('calDays');
+  const days = [];
+  for(let i=1;i<=30;i++) days.push(i);
+  // June 2026 starts on Monday (col 2)
+  const offset = 1;
+  let html = '';
+  for(let i=0;i<offset;i++) html += `<div class="cal-day other-month">${30-offset+1+i}</div>`;
+  days.forEach(d=>{
+    const cls = d===12?'today':d<1?'other-month':d<5?'unavailable':'';
+    html += `<div class="cal-day ${cls}" onclick="selectDay(this,${d})">${d}</div>`;
+  });
+  container.innerHTML = html;
+}
+
+function selectDay(el,d){
+  document.querySelectorAll('.cal-day').forEach(e=>{e.classList.remove('selected');});
+  el.classList.add('selected');
+  selectedDate = 'Jun ' + d + ', 2026';
+}
+
+function selectTime(el,t){
+  document.querySelectorAll('.time-slot:not(.unavailable)').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTime = t;
+}
+
+function confirmBooking(){
+  const s = salons[selectedSalonIdx];
+  const svcObj = s.services.find(sv=>sv.name===selectedService)||s.services[0];
+  document.getElementById('confirmSalon').textContent = s.name;
+  document.getElementById('confirmService').textContent = svcObj.name;
+  document.getElementById('confirmDate').textContent = selectedDate;
+  document.getElementById('confirmTime').textContent = selectedTime;
+  document.getElementById('bookingConfirmModal').style.display='flex';
+  // Add to appointments
+  appointments.unshift({id:99,salon:s.name,service:svcObj.name,price:'₹'+svcObj.price,date:selectedDate,time:selectedTime,status:'pending'});
+  buildApptList();
+}
+
+function closeBookingModal(){
+  document.getElementById('bookingConfirmModal').style.display='none';
+}
+
+// ==================== APPOINTMENTS ====================
+function buildApptList(){
+  const statusConfig = {
+    pending:{label:'⏳ Pending',cls:'badge-warning'},
+    confirmed:{label:'✅ Confirmed',cls:'badge-success'},
+    rejected:{label:'❌ Rejected',cls:'badge-danger'},
+    completed:{label:'✔️ Completed',cls:'badge-purple'},
+  };
+  const html = appointments.map(a=>{
+    const sc = statusConfig[a.status];
+    return `<div class="appt-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <div>
+          <div style="font-size:15px;font-weight:800;color:var(--gray-800)">${a.service}</div>
+          <div style="font-size:12px;color:var(--purple);font-weight:700">🏪 ${a.salon}</div>
+        </div>
+        <div class="badge ${sc.cls}">${sc.label}</div>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:10px;font-size:12px;color:var(--gray-500)">
+        <span>📅 ${a.date}</span>
+        <span>🕐 ${a.time}</span>
+        <span style="color:var(--purple);font-weight:700">${a.price}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn btn-outline btn-sm" ${a.status!=='pending'?'disabled style="opacity:.5"':''}>Cancel</button>
+        <button class="btn btn-primary btn-sm">📞 Contact</button>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('apptList').innerHTML = html || '<div style="text-align:center;padding:40px;color:var(--gray-400)">No appointments yet</div>';
+}
+
+// ==================== SEARCH ====================
+function handleSearch(val){
+  const res = document.getElementById('searchResults');
+  if(!val.trim()){res.innerHTML='';return;}
+  const filtered = salons.filter(s=>s.name.toLowerCase().includes(val.toLowerCase())||s.services.some(sv=>sv.name.toLowerCase().includes(val.toLowerCase())));
+  if(!filtered.length){res.innerHTML='<div style="text-align:center;padding:20px;color:var(--gray-400)">No results found</div>';return;}
+  res.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--gray-600);margin-bottom:10px">Results (${filtered.length})</div>`+
+    filtered.map((s,i)=>`<div class="salon-card" style="margin-bottom:10px" onclick="openSalonDetail(${s.id})">
+      <div style="display:flex;gap:12px;padding:12px">
+        <div style="width:50px;height:50px;border-radius:12px;flex-shrink:0;background:${s.bg};display:flex;align-items:center;justify-content:center;font-size:24px">${s.emoji}</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:800;color:var(--gray-800)">${s.name}</div>
+          <div style="font-size:11px;color:var(--gray-500)">⭐ ${s.rating} • 📍 ${s.dist} km</div>
+          <div style="font-size:12px;color:var(--purple);font-weight:700;margin-top:2px">${s.services.map(sv=>sv.name+'₹'+sv.price).join(' • ')}</div>
+        </div>
+        <div class="badge ${s.open?'badge-success':'badge-danger'}" style="height:fit-content">${s.open?'Open':'Closed'}</div>
+      </div>
+    </div>`).join('');
+}
+
+function setSearch(val){
+  document.getElementById('searchInput').value=val;
+  handleSearch(val);
+}
+
+// ==================== OWNER REQUESTS ====================
+function buildOwnerRequests(){
+  const html = ownerRequests.map(r=>{
+    const pending = r.status==='pending';
+    const statusBadge = r.status==='pending'?'<div class="badge badge-warning">⏳ Pending</div>':r.status==='confirmed'?'<div class="badge badge-success">✅ Confirmed</div>':'<div class="badge badge-danger">❌ Rejected</div>';
+    return `<div class="appt-card">
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px">
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--purple-bg);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--purple);flex-shrink:0">${r.initials}</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between">
+            <div style="font-size:14px;font-weight:800;color:var(--gray-800)">${r.customer}</div>
+            ${statusBadge}
+          </div>
+          <div style="font-size:12px;color:var(--purple);font-weight:700">${r.service} • ${r.price}</div>
+          <div style="font-size:11px;color:var(--gray-400);margin-top:2px">📅 ${r.date} 🕐 ${r.time}</div>
+        </div>
+      </div>
+      ${pending?`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+        <button class="btn btn-primary btn-sm" onclick="ownerAction('accept',${r.id})">✅ Accept</button>
+        <button class="btn btn-outline btn-sm" onclick="ownerAction('reschedule',${r.id})">📅 Reschedule</button>
+        <button class="btn btn-sm" style="color:var(--red);border:2px solid var(--red);background:transparent;font-size:11px;padding:8px 6px;border-radius:var(--radius-xs);cursor:pointer;font-family:var(--font-main);font-weight:700" onclick="ownerAction('reject',${r.id})">❌ Reject</button>
+      </div>`:''}
+    </div>`;
+  }).join('');
+  document.getElementById('ownerRequestsList').innerHTML = html;
+}
+
+function buildOwnerRecentList(){
+  const html = ownerRequests.slice(0,3).map(r=>{
+    const statusBadge = r.status==='pending'?'<div class="badge badge-warning">Pending</div>':r.status==='confirmed'?'<div class="badge badge-success">Confirmed</div>':'<div class="badge badge-danger">Rejected</div>';
+    return `<div class="appt-card" style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div><div style="font-size:13px;font-weight:800;color:var(--gray-800)">${r.customer}</div><div style="font-size:11px;color:var(--purple);font-weight:700">${r.service} • ${r.price}</div><div style="font-size:10px;color:var(--gray-400)">${r.date} ${r.time}</div></div>
+        ${statusBadge}
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('ownerRecentList').innerHTML = html + `<button class="btn btn-outline btn-block btn-sm" onclick="showOwnerPage('ownerRequests')">View All Requests</button>`;
+}
+
+function buildManageServices(){
+  const html = ownerServices.map((s,i)=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--gray-100)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;border-radius:10px;background:var(--purple-bg);display:flex;align-items:center;justify-content:center;font-size:18px">${s.icon}</div>
+        <div><div style="font-size:13px;font-weight:700;color:var(--gray-800)">${s.name}</div><div style="font-size:11px;color:var(--gray-400)">~30 mins per session</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="font-size:14px;font-weight:800;color:var(--purple)">₹${s.price}</div>
+        <span style="cursor:pointer;font-size:16px" onclick="editServicePrice(${i})">✏️</span>
+      </div>
+    </div>`).join('');
+  document.getElementById('manageServicesList').innerHTML = html;
+}
+
+function editServicePrice(idx){
+  const s = ownerServices[idx];
+  const newPrice = prompt(`Enter new price for ${s.name}:`, s.price);
+  if(newPrice && !isNaN(newPrice)){
+    ownerServices[idx].price = parseInt(newPrice);
+    buildManageServices();
+  }
+}
+
+function showAddServiceModal(){
+  alert('Feature coming soon! Add new service to your salon.');
+}
+
+// ==================== OWNER ACTIONS ====================
+function ownerAction(type, id){
+  const modal = document.getElementById('ownerActionModal');
+  const content = document.getElementById('ownerModalContent');
+  if(type==='accept'){
+    content.innerHTML = `
+      <div class="modal-title">Confirm Appointment?</div>
+      <div class="modal-sub">This will confirm the customer's booking request</div>
+      <div class="card" style="margin-bottom:16px"><div style="font-size:13px;color:var(--gray-500)">Booking #${id}</div><div style="font-size:14px;font-weight:700;color:var(--gray-800)">Customer appointment request</div></div>
+      <button class="btn btn-primary btn-block" style="margin-bottom:10px" onclick="processOwnerAction('accept',${id})">✅ Confirm Appointment</button>
+      <button class="btn btn-block" style="color:var(--gray-500)" onclick="closeOwnerModal()">Cancel</button>`;
+  } else if(type==='reject'){
+    content.innerHTML = `
+      <div class="modal-title">Reject Booking?</div>
+      <div class="modal-sub">Please provide a reason for rejection</div>
+      <div class="input-group" style="margin-bottom:12px"><label>Reason</label>
+        <select id="rejectReason"><option>No Availability</option><option>Salon Closed</option><option>Staff Unavailable</option><option>Other</option></select>
+      </div>
+      <button class="btn btn-block" style="margin-bottom:10px;color:var(--red);border:2px solid var(--red);background:transparent;font-family:var(--font-main);font-weight:700;padding:13px 20px;border-radius:var(--radius-sm);cursor:pointer" onclick="processOwnerAction('reject',${id})">❌ Reject Booking</button>
+      <button class="btn btn-block" style="color:var(--gray-500)" onclick="closeOwnerModal()">Cancel</button>`;
+  } else {
+    content.innerHTML = `
+      <div class="modal-title">Reschedule Appointment</div>
+      <div class="modal-sub">Select a new date and time</div>
+      <div class="input-group"><label>New Date</label><input type="date" id="newDate"/></div>
+      <div class="input-group"><label>New Time</label>
+        <select id="newTime"><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option></select>
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-bottom:10px" onclick="processOwnerAction('reschedule',${id})">📅 Send New Schedule</button>
+      <button class="btn btn-block" style="color:var(--gray-500)" onclick="closeOwnerModal()">Cancel</button>`;
+  }
+  modal.style.display='flex';
+}
+
+function processOwnerAction(type, id){
+  const r = ownerRequests.find(x=>x.id===id);
+  if(r){
+    if(type==='accept') r.status='confirmed';
+    else if(type==='reject') r.status='rejected';
+    buildOwnerRequests();
+    buildOwnerRecentList();
+  }
+  closeOwnerModal();
+}
+
+function closeOwnerModal(){
+  document.getElementById('ownerActionModal').style.display='none';
+}
+</script>
+</body>
+</html>
